@@ -1,0 +1,147 @@
+### CulinaryCanvas API Testing
+### Use this file with VS Code REST Client extension
+
+@baseUrl = http://localhost:5000/api
+@token = YOUR_TOKEN_HERE
+
+### =========================
+### USER AUTHENTICATION
+### =========================
+
+### 1. Welcome / Health Check
+GET http://localhost:5000/
+
+### 2. Register New User
+POST {{baseUrl}}/users/register
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "email": "test@example.com",
+  "password": "password123"
+}
+
+### 3. Login User
+POST {{baseUrl}}/users/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "password123"
+}
+
+### 4. Get Current User Profile (requires token)
+GET {{baseUrl}}/users/me
+Authorization: Bearer {{token}}
+
+### =========================
+### RECIPE MANAGEMENT
+### =========================
+
+### 5. Create New Recipe (requires token)
+POST {{baseUrl}}/recipes
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Classic Spaghetti Carbonara",
+  "ingredients": [
+    "400g spaghetti",
+    "200g pancetta or guanciale",
+    "4 large eggs",
+    "100g Parmesan cheese",
+    "Black pepper",
+    "Salt"
+  ],
+  "instructions": "1. Cook spaghetti in salted boiling water according to package directions. 2. While pasta cooks, fry pancetta until crispy. 3. Beat eggs with grated Parmesan in a bowl. 4. Drain pasta, reserving 1 cup pasta water. 5. Remove pan from heat, add pasta to pancetta. 6. Quickly stir in egg mixture, adding pasta water to create creamy sauce. 7. Season with black pepper and serve immediately.",
+  "prepTime": 30
+}
+
+### 6. Create Another Recipe
+POST {{baseUrl}}/recipes
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Chocolate Chip Cookies",
+  "ingredients": [
+    "2 cups all-purpose flour",
+    "1 tsp baking soda",
+    "1 cup butter",
+    "3/4 cup sugar",
+    "2 eggs",
+    "2 cups chocolate chips"
+  ],
+  "instructions": "Mix dry ingredients. Cream butter and sugar. Add eggs. Combine with dry ingredients. Fold in chocolate chips. Bake at 375F for 10-12 minutes.",
+  "prepTime": 45
+}
+
+### 7. Get All Recipes (requires token)
+GET {{baseUrl}}/recipes
+Authorization: Bearer {{token}}
+
+### 8. Get Single Recipe (requires token)
+# Replace :id with actual recipe ID from previous responses
+GET {{baseUrl}}/recipes/YOUR_RECIPE_ID_HERE
+Authorization: Bearer {{token}}
+
+### 9. Update Recipe (requires token)
+# Replace :id with actual recipe ID
+PUT {{baseUrl}}/recipes/YOUR_RECIPE_ID_HERE
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Updated Classic Spaghetti Carbonara",
+  "prepTime": 25
+}
+
+### 10. Delete Recipe (requires token)
+# Replace :id with actual recipe ID
+DELETE {{baseUrl}}/recipes/YOUR_RECIPE_ID_HERE
+Authorization: Bearer {{token}}
+
+### =========================
+### ERROR TESTING
+### =========================
+
+### Test: Register with existing email
+POST {{baseUrl}}/users/register
+Content-Type: application/json
+
+{
+  "username": "testuser2",
+  "email": "test@example.com",
+  "password": "password123"
+}
+
+### Test: Login with wrong password
+POST {{baseUrl}}/users/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "wrongpassword"
+}
+
+### Test: Access protected route without token
+GET {{baseUrl}}/recipes
+
+### Test: Create recipe with missing fields
+POST {{baseUrl}}/recipes
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Incomplete Recipe"
+}
+
+### Test: Update someone else's recipe (403 error)
+# This will fail if you try to update a recipe that doesn't belong to you
+PUT {{baseUrl}}/recipes/SOME_OTHER_USER_RECIPE_ID
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "title": "Trying to update someone else's recipe"
+}
